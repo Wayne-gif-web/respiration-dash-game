@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Respiration Dash</title>
+<style>
+body { background:#3a0ca3; color:white; font-family:Arial; text-align:center; }
+.screen { display:none; }
+.active { display:block; }
+#game { width:600px; height:350px; background:#f1faee; margin:auto; position:relative; overflow:hidden; }
+#player { width:40px; height:40px; background:#4361ee; position:absolute; bottom:20px; left:280px; border-radius:50%; }
+.item { width:30px; height:30px; position:absolute; border-radius:50%; }
+.good { background:#4cc9f0; }
+.bad { background:#ef233c; }
+</style>
+</head>
+<body>
+
+<div id="start" class="screen active">
+<h1>🫁 Respiration Dash</h1>
+<button onclick="startGame()">Start</button>
+</div>
+
+<div id="play" class="screen">
+<p>ATP Points: <span id="points">0</span> ⭐ <span id="stars">0</span> | Level <span id="level">1</span> | ⏱ <span id="time">30</span></p>
+<div id="game"><div id="player"></div></div>
+</div>
+
+<div id="end" class="screen">
+<h1>Respiration Complete</h1>
+<p>ATP: <span id="fp"></span></p>
+<p>Stars: <span id="fs"></span></p>
+<button onclick="location.reload()">Restart</button>
+</div>
+
+<script>
+let p=0,s=0,l=1,t=30;
+const game=document.getElementById("game");
+const player=document.getElementById("player");
+
+document.addEventListener("keydown",e=>{
+ if(e.key==="ArrowLeft" && player.offsetLeft>0) player.style.left=player.offsetLeft-20+"px";
+ if(e.key==="ArrowRight" && player.offsetLeft<560) player.style.left=player.offsetLeft+20+"px";
+});
+
+function startGame(){
+ switchScr("play");
+ spawn();
+ timer=setInterval(()=>{
+  t--; time.innerText=t;
+  if(t%10===0){l++; level.innerText=l;}
+  if(t<=0) end();
+ },1000);
+}
+
+function spawn(){
+ setInterval(()=>{
+  let i=document.createElement("div");
+  let good=Math.random()>0.4;
+  i.className="item "+(good?"good":"bad");
+  i.style.left=Math.random()*570+"px";
+  game.appendChild(i);
+  let fall=setInterval(()=>{
+   i.style.top=i.offsetTop+(2+l)+"px";
+   if(i.offsetTop>320){
+    if(collide(i)){
+     if(good){p+=10;s++;} else p-=10;
+     update();
+    }
+    clearInterval(fall); i.remove();
+   }
+  },20);
+ },600);
+}
+
+function collide(i){
+ return !(player.offsetLeft>i.offsetLeft+30||
+ player.offsetLeft+40<i.offsetLeft||
+ player.offsetTop>i.offsetTop+30||
+ player.offsetTop+40<i.offsetTop);
+}
+
+function update(){
+ points.innerText=p; stars.innerText=s;
+}
+
+function end(){
+ fp.innerText=p; fs.innerText=s;
+ switchScr("end");
+}
+
+function switchScr(id){
+ document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+}
+</script>
+</body>
+</html>
